@@ -1,0 +1,84 @@
+# ==========================================================================
+#  Ce fichier doit exister AVANT le premier `git add`.
+#
+#  Un fichier commite une seule fois reste recuperable dans l'historique, meme
+#  supprime au commit suivant. Pour un logiciel de patrimoine, cela veut dire
+#  des releves bancaires publics a jamais. L'ordre compte plus que le contenu.
+# ==========================================================================
+
+# ---- Donnees personnelles : ne doivent JAMAIS entrer dans l'historique ----
+# La base vit a la racine du projet en mode developpement (voir app/paths.py :
+# data_dir() renvoie la racine quand l'application n'est pas gelee). Elle
+# contient les transactions, les actifs, et la cle API des cours en clair.
+patrimoine.db
+*.db
+*.sqlite
+*.sqlite3
+
+# Cles d'acces (Garmin) et fichiers d'environnement.
+*.cle
+.env*
+
+# Exports de sauvegarde : un dossier date par sauvegarde, dix CSV chacun, avec
+# le detail ligne a ligne des transactions et des comptes.
+sauvegarde/
+
+# Village : documents de sante, papiers d'identite, rendez-vous. Ancre a la
+# racine, sans quoi le code de `app/village/` serait ignore lui aussi.
+/village/
+/demo/
+
+# Journal d'erreurs : ecrit dans data_dir(), donc a la racine en developpement.
+# Les traces peuvent contenir des valeurs et des chemins absolus.
+erreur.log
+
+# Temoin d'ecriture laisse par app/paths.py::_is_writable en cas d'interruption.
+.ecriture_test
+
+# ---- Artefacts de construction ----
+build/
+dist/
+graphify-out/
+__pycache__/
+*.pyc
+
+# Fichiers .spec : PyInstaller les REGENERE a chaque build. Les versionner est
+# un piege — `pyinstaller Wealfy.spec` ignore silencieusement tous les drapeaux
+# de la ligne de commande, donc un contributeur macOS obtiendrait une
+# configuration Windows qui echoue sans explication.
+*.spec
+
+# ---- Local a la machine ----
+# Outillage d'editeur, propre a chaque poste. Ne regarde pas les visiteurs du
+# depot, et settings.local.json y expose en plus le nom d'utilisateur Windows.
+.claude/
+
+# Filet de securite local pour le changement de police, sans interet public.
+avant-geist-pixel/
+
+# Sources de marque brutes : le zip de la police (3,5 Mo), la video de
+# l'animation (1 Mo), les variantes du logo, des maquettes. 4,6 Mo de fichiers
+# qui ont servi a PRODUIRE ce qui est dans app/static/, et que le depot n'a pas
+# besoin de porter — l'application embarque deja les versions finales.
+#
+# Le PNG qui s'y trouve serait de toute facon refuse par la verification
+# automatique (.github/workflows/ci.yml), qui interdit les images : une capture
+# de l'application montre des montants reels, et distinguer une capture d'un
+# logo demanderait de regarder chaque fichier.
+#
+# A publier un jour ? Alors dans un depot separe, ou en assouplissant le
+# controle des images — c'est une decision, pas un oubli.
+assets/
+
+# ---- Environnements Python ----
+.venv/
+venv/
+env/
+.python-version
+
+# Interpreteur Python installe DANS le dossier du projet (169 Mo). C'est un
+# outil local, pas une source : chaque machine a le sien, et l'embarquer
+# figerait une version et une architecture.
+#
+# Sans cette ligne, `git add -A` l'emporte en entier — 2744 fichiers.
+Python/

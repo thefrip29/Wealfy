@@ -1,0 +1,131 @@
+/* ==========================================================================
+   Le village, la porte entre les lieux, et le verre liquide
+
+   Chargée en dernier. `data-lieu`, sur <html>, choisit l'écran. Tout ce qui
+   touche à la banque est tenu par [data-accueil="village"] : en interface
+   d'avant, elle garde exactement son apparence.
+   ========================================================================== */
+
+/* ---------- la matière ----------
+   Peu de blanc et beaucoup de lumière : le verre se voit à son bord, qui brille
+   et dévie ce qui passe dessous (`--verre`, posé par verre.js), pas à sa
+   couleur. Les feuilles posées dessus portent le texte : elles sont plus
+   pleines, pour qu'il se lise devant n'importe quelle pièce. */
+:root {
+  --verre-fond: rgba(250, 251, 255, .40);
+  --verre-feuille: rgba(255, 255, 255, .74);
+  --verre-plein: rgba(255, 255, 255, .88);
+  --verre-opaque: #F8F9FC;
+  --verre-filet: rgba(255, 255, 255, .55);
+  --verre-eclat: rgba(255, 255, 255, .95);
+  --verre-ombre: 0 18px 50px -14px rgba(20, 24, 45, .45), 0 3px 10px -3px rgba(20, 24, 45, .22);
+}
+[data-theme="dark"] {
+  --verre-fond: rgba(22, 23, 32, .58);
+  --verre-feuille: rgba(28, 29, 39, .74);
+  --verre-plein: rgba(82, 84, 100, .72);
+  --verre-opaque: #23242E;
+  --verre-filet: rgba(255, 255, 255, .09);
+  --verre-eclat: rgba(255, 255, 255, .50);
+  --verre-ombre: 0 18px 50px -14px rgba(0, 0, 0, .75), 0 3px 10px -3px rgba(0, 0, 0, .5);
+}
+.verre {
+  position: relative; background: var(--verre-fond); box-shadow: var(--verre-ombre);
+  -webkit-backdrop-filter: blur(16px) saturate(175%); backdrop-filter: var(--verre, blur(16px)) saturate(175%);
+}
+/* Derrière le verre passe une pièce entière, pas un fond uni : le texte
+   discret prend un cran de contraste. */
+#coffre, #village, [data-accueil="village"][data-lieu="banque"] :is(main, body > .topbar) { --text-muted: #55555C; --muted: #55555C; }
+[data-theme="dark"] :is(#coffre, #village), [data-theme="dark"][data-accueil="village"][data-lieu="banque"] :is(main, body > .topbar) { --text-muted: #B4B4BD; --muted: #B4B4BD; }
+/* L'arête : vive en haut à gauche, reprise en bas à droite, éteinte entre. */
+.verre::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; padding: 1.4px; pointer-events: none;
+  background: linear-gradient(135deg, var(--verre-eclat), rgba(255, 255, 255, .12) 32%, rgba(255, 255, 255, .06) 62%, var(--verre-eclat));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+}
+.verre-filtres { position: absolute; width: 0; height: 0; }
+
+/* ---------- la banque, dans son hall ---------- */
+[data-accueil="village"] .lava { display: none; }
+[data-accueil="village"][data-lieu="banque"] :is(main, body > .topbar) { position: relative; z-index: 1; background: var(--verre-fond); -webkit-backdrop-filter: blur(16px) saturate(175%); backdrop-filter: blur(16px) saturate(175%); box-shadow: inset 0 0 0 1px var(--verre-filet), inset 0 1.5px 0 var(--verre-eclat), var(--verre-ombre); }
+[data-accueil="village"][data-lieu="banque"] body > .topbar { position: sticky; z-index: 40; width: min(1180px, 87vw); border: 0; border-radius: 28px; }
+[data-accueil="village"][data-lieu="banque"] main { width: min(1180px, 87vw); min-height: calc(100vh - 150px); margin: 16px auto 44px; padding: var(--space-5); border-radius: 32px; animation: page-ouvre 620ms var(--spring) 380ms backwards; }
+[data-accueil="village"][data-lieu="banque"][data-anim="econome"] main { animation: none; }
+
+/* ---------- les écrans ---------- */
+#village { display: none; }
+[data-lieu="village"] #village { display: block; }
+/* L'intérieur commun sert à tous les bâtiments sauf la banque. */
+[data-lieu="village"] #coffre, [data-lieu="banque"] #coffre { display: none; }
+html:not([data-lieu="banque"]) body > .topbar, html:not([data-lieu="banque"]) body > main { display: none; }
+[data-lieu="village"] body { overflow: hidden; }
+[data-accueil="classique"] .retour-village { display: none; }
+.retour-village { flex: none; }
+
+/* ---------- voile : la porte qui se ferme, puis s'ouvre ---------- */
+#voile {
+  position: fixed; inset: 0; z-index: 90; pointer-events: none;
+  background: var(--bg-page); opacity: 0;
+}
+#voile.ferme { opacity: 1; pointer-events: auto; transition: opacity 300ms var(--ease); }
+#voile.ouvre { opacity: 0; transition: opacity 400ms var(--ease); }
+
+/* ---------- village ---------- */
+#village { position: fixed; inset: 0; z-index: 1; overflow: hidden; user-select: none; }
+#v-scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#village.survol::after {
+  content: "Lâchez : le document sera lu, trié et rangé"; position: absolute; inset: 14px; z-index: 6;
+  display: grid; place-items: center; border: 2px dashed var(--accent); border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--bg-surface) 72%, transparent); font-size: var(--fs-lg); pointer-events: none;
+}
+.sans-3d { background: var(--bg-page); }
+.sans-3d #v-scene, .sans-3d #v-jour, .sans-3d #v-aide { display: none; }
+
+.v-outils {
+  position: absolute; z-index: 3; top: 16px; right: 16px; left: 16px;
+  display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: flex-end; align-items: center; pointer-events: none;
+}
+.v-outils > * { pointer-events: auto; }
+.v-demo { padding: 9px 16px; border-radius: 999px; font-size: var(--fs-xs); font-weight: 500; }
+.v-reglages { display: flex; gap: 2px; padding: 5px; border-radius: 25px; }
+.v-reglage { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--text); cursor: pointer; }
+.v-reglage:hover, .v-lieu:hover { background: var(--verre-plein); }
+/* Le quai : un bâtiment, une icône. */
+.v-lieux { position: absolute; z-index: 3; left: 50%; bottom: 22px; translate: -50% 0; display: flex; gap: 2px; padding: 7px; border-radius: 28px; }
+.v-lieu {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; width: 92px; padding: 9px 4px 7px; border: 0; border-radius: 21px;
+  background: none; color: var(--text); font-size: var(--fs-xs); font-weight: 500; cursor: pointer; transition: translate var(--t-spring) var(--spring), background var(--t-fast) var(--ease);
+}
+.v-lieu .ico { width: 24px; height: 24px; }
+.v-lieu:hover { translate: 0 -3px; }
+.v-prompt {
+  background: var(--verre-plein); box-shadow: var(--verre-ombre);
+  position: absolute; z-index: 3; left: 50%; bottom: 112px; translate: -50% 0; max-width: calc(100% - 32px);
+  padding: 9px 16px; border-radius: 999px; font-size: var(--fs-base);
+}
+.v-prompt[hidden] { display: none; }
+.v-prompt kbd {
+  font-family: var(--font-sans); font-size: var(--fs-xs); margin-right: 9px;
+  padding: 2px 7px; border: 1px solid var(--border-strong); border-radius: 6px;
+}
+
+#v-etiquettes { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
+.v-etiquette {
+  position: absolute; left: 0; top: 0; pointer-events: auto; cursor: pointer; white-space: nowrap;
+  display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+  border: 0; background: var(--verre-plein); box-shadow: 0 6px 18px -6px rgba(20, 24, 45, .45), inset 0 1px 0 var(--verre-eclat);
+  color: var(--text); font-size: var(--fs-base); font-weight: 600; will-change: transform;
+}
+.v-etiquette:hover { color: var(--accent); }
+.v-badge { font-size: var(--fs-micro); font-weight: 500; padding: 1px 8px; border-radius: 999px; color: var(--info); background: var(--info-bg); }
+.v-badge[hidden] { display: none; }
+.v-pastilles { display: flex; gap: 8px; flex-wrap: wrap; }
+.v-pastille { width: 34px; height: 34px; border-radius: 50%; cursor: pointer; border: 3px solid var(--bg-surface); box-shadow: 0 0 0 1px var(--border-strong); }
+.v-pastille[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--action); }
+
+@media (max-width: 860px) {
+  .v-prompt { bottom: 108px; }
+  .v-lieux { width: calc(100% - 24px); }
+  .v-lieu { flex: 1; width: auto; min-width: 0; font-size: var(--fs-micro); }
+}

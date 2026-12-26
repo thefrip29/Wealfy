@@ -1,0 +1,302 @@
+/* ==========================================================================
+   Design tokens — « verre clair »
+
+   L'interface suit le langage d'Apple : surfaces de verre translucides posées
+   sur un fond pastel en mouvement, un seul accent bleu, des couleurs système
+   pour les gains, pertes et alertes. Le verre lui-même (flou, reflet, ombre)
+   est décrit dans glass.css ; ce fichier ne porte que les couleurs.
+
+   La palette d'origine « forêt & bronze » reste définie ci-dessous : elle
+   colore encore le logo et l'écran de lancement, qui sont la marque.
+
+   ---- Palette d'origine, conservée pour la marque ----
+
+   Palette source fournie (6 couleurs) :
+     black #08090A · lilac-ash #A7A2A9 · bright-snow #F4F7F5
+     charcoal #575A5E · black-forest #113406 · bronze #CE7E0F
+
+   Rôle de chaque couleur :
+     black-forest  origine du kaki, qui porte l'identité et l'action
+     bronze        attention, alerte, mise en avant ponctuelle
+     black         fond du thème sombre, barre de navigation
+     bright-snow   fond du thème clair, texte sur fond sombre
+     charcoal      texte secondaire
+     lilac-ash     bordures et états désactivés (voir l'ajout 4)
+
+   TROIS AJOUTS ASSUMÉS, signalés comme tels :
+
+   1. Un ROUGE (`--brick`). La palette n'en contient aucun, or une application
+      financière doit distinguer une perte d'un gain. Faute de rouge, il aurait
+      fallu surcharger le bronze — qui sert déjà à l'alerte — et un moins-value
+      deviendrait indistinguable d'un avertissement. Le rouge choisi est chaud
+      et désaturé pour rester dans la famille du bronze.
+
+   2. Des NUANCES CLAIRES du vert. `black-forest` est à 11 % de luminosité :
+      superbe en texte sur fond clair, invisible sur le fond noir du thème
+      sombre. Les variantes gardent la teinte 106°, seule la luminosité change.
+
+   3. Dix COULEURS CATÉGORIELLES pour les graphiques, volontairement HORS
+      palette. Sur un camembert, la question n'est pas l'harmonie avec la
+      marque mais de distinguer une part de sa voisine : dix nuances de kaki
+      auraient été indéchiffrables. Teintes réparties sur toute la roue.
+
+   4. Un GRIS DE TEXTE plus foncé que `lilac-ash`. Mesuré, `lilac-ash` sur
+      `bright-snow` ne donne que 2,3:1 — sous le seuil de lisibilité de 4,5:1,
+      et l'application affiche beaucoup de libellés en 12 px. `lilac-ash` garde
+      donc les bordures et les états désactivés, où le contraste importe peu.
+
+   Tout le reste de l'application ne consomme que les RÔLES définis plus bas :
+   remplacer ce seul fichier suffit à changer l'identité visuelle.
+   ========================================================================== */
+
+:root {
+  /* ---- Palette source, telle que fournie ---- */
+  --black:        #08090A;
+  --lilac-ash:    #A7A2A9;
+  --bright-snow:  #F4F7F5;
+  --charcoal:     #575A5E;
+  --black-forest: #113406;
+  --bronze:       #CE7E0F;
+
+  /* ---- Kaki : le vert de la palette, ramené vers le bronze ----
+     `black-forest` est à 106° — un vert franc, à 71° du bronze : les deux
+     couleurs se tiraient l'une contre l'autre. La rampe est reconstruite à
+     70°, soit 35° du bronze : deux teintes analogues, qui s'accordent au lieu
+     de se disputer. La couleur source reste disponible ci-dessus. */
+  --khaki-900: hsl(70 45% 12%);
+  --khaki-800: hsl(70 45% 19%);
+  --khaki-700: hsl(70 42% 26%);
+  --khaki-600: hsl(70 40% 32%);
+  --khaki-500: hsl(70 38% 42%);
+  --khaki-400: hsl(70 44% 52%);
+  --khaki-300: hsl(70 48% 64%);
+  --khaki-200: hsl(70 48% 76%);
+  --khaki-100: hsl(70 42% 92%);
+
+  --bronze-700: hsl(35 86% 34%);
+  --bronze-600: var(--bronze);                /* hsl(35 86% 43%) */
+  --bronze-400: hsl(35 84% 58%);
+  --bronze-200: hsl(35 82% 78%);
+  --bronze-100: hsl(35 80% 92%);
+
+  /* Rouge ajouté — absent de la palette, voir note 1 en tête de fichier. */
+  --brick-700: hsl(8 68% 32%);
+  --brick-600: hsl(8 66% 41%);
+  --brick-400: hsl(8 70% 62%);
+  --brick-300: hsl(8 74% 72%);
+  --brick-100: hsl(8 72% 93%);
+
+  /* Neutres, interpolés entre black, charcoal, lilac-ash et bright-snow. */
+  --neutral-0:   #FFFFFF;
+  --neutral-50:  var(--bright-snow);
+  --neutral-100: hsl(140 12% 92%);
+  --neutral-200: hsl(150 8% 87%);
+  --neutral-300: hsl(240 5% 78%);
+  --neutral-400: var(--lilac-ash);
+  --neutral-600: var(--charcoal);
+  --neutral-700: hsl(214 5% 26%);
+  --neutral-800: hsl(210 8% 15%);
+  --neutral-900: var(--black);
+
+  /* ---- Sémantiques : couleurs système d'Apple, versions lisibles ----
+     Les teintes vives d'Apple (#34C759, #FF9500) tombent sous 3:1 en texte
+     sur fond clair. Les versions « accessibles » du même système servent au
+     texte ; les vives restent aux fonds teintés. */
+  --gain:      #248A3D;                      /* 4,6:1 sur blanc */
+  --gain-bg:   rgba(52, 199, 89, .14);
+  --perte:     #D70015;                      /* 5,4:1 */
+  --perte-bg:  rgba(255, 59, 48, .11);
+  --alerte:    #C93400;                      /* 5,0:1 */
+  --alerte-bg: rgba(255, 149, 0, .15);
+  --info:      #0066CC;
+  --info-bg:   rgba(0, 122, 255, .10);
+
+  /* ---- Classes d'actifs (graphiques) ----
+     Couleurs système d'Apple, foncées d'un cran quand la version d'origine
+     passait sous 3:1 sur le verre clair (orange, vert, cyan). Le jaune,
+     illisible sur blanc, laisse sa place au brun du système. */
+  --actif-1:  #007AFF;   /* bleu */
+  --actif-2:  #E8750A;   /* orange */
+  --actif-3:  #1FA34A;   /* vert */
+  --actif-4:  #AF52DE;   /* violet */
+  --actif-5:  #E5266A;   /* rose */
+  --actif-6:  #0A9BC7;   /* cyan */
+  --actif-7:  #A2845E;   /* brun */
+  --actif-8:  #E5342B;   /* rouge */
+  --actif-9:  #8E8E93;   /* gris */
+  --actif-10: #5856D6;   /* indigo */
+
+  /* ---- Rôles — thème clair ---- */
+  --bg-page:        #EEF1F7;                 /* gris bleuté, sous le verre */
+  --bg-surface:     #FFFFFF;
+  --bg-surface-alt: rgba(118, 118, 128, .10);
+  --bg-nav:         rgba(255, 255, 255, .62);
+  --border:         rgba(60, 60, 67, .13);
+  --border-strong:  rgba(60, 60, 67, .24);
+  --text-primary:   #1D1D1F;
+  --text-secondary: #3A3A3F;
+  --text-muted:     #6E6E73;                 /* 4,7:1 sur le fond */
+  --text-on-brand:  #FFFFFF;
+  --nav-indicator:  rgba(255, 255, 255, .92);
+  /* `--action` habille le TEXTE, les bordures et les icônes ;
+     `--action-surface` remplit les boutons pleins, sous un libellé blanc. Le
+     bleu #007AFF n'y tient que 4,0:1 : le bouton prend le bleu d'apple.com, un
+     cran plus profond, qui passe 4,5:1. */
+  --action:              #0066CC;
+  --action-hover:        #004F9E;
+  --action-subtle:       rgba(0, 122, 255, .11);
+  --action-surface:      #0071E3;            /* texte blanc : 4,6:1 */
+  --action-surface-hover: #0062C4;
+  --on-action-surface:   #FFFFFF;
+  --focus-ring:          #0A84FF;
+  --scrim:          rgba(232, 236, 244, .42);
+
+  /* Fond en mouvement : quatre masses pastel que le verre floute. Sans
+     couleur derrière, le verre ne montre rien ; trop vives, elles le salissent. */
+  --lava-1: #8FC1FF;                         /* bleu ciel */
+  --lava-2: #C9B6FF;                         /* lilas */
+  --lava-3: #FFC3A6;                         /* pêche */
+  --lava-4: #A6E8D2;                         /* menthe */
+  --lava-opacity: .62;
+  --lava-blur: 72px;
+
+  /* ---- Rayons : généreux, comme les fenêtres et les cartes d'Apple ---- */
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 22px; /* icône applicative */
+
+  /* ---- Espacements ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  /* ---- Typographie ----
+     La police du système : SF Pro sur Mac, Segoe UI Variable sous Windows.
+     Les montants gardent leurs chiffres tabulaires (alignés en colonne) mais
+     quittent la chasse fixe, comme dans les applications d'Apple.
+     `--font-code` garde une chasse fixe pour les ISIN et les motifs. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text",
+               "Segoe UI", system-ui, sans-serif;
+  --font-mono: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display",
+               "Segoe UI", system-ui, sans-serif;
+  --font-code: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  /* Police d'AFFICHAGE  /* Police d'AFFICHAGE — voir la note en fin de fichier. Réservée à l'identité
+     et aux intitulés décoratifs ; jamais un montant, jamais un tableau. */
+  --font-display: "Geist Pixel", var(--font-sans);
+  /* Forme du pixel : 0 = carré net, 100 = rond. Le seul réglage de la police. */
+  --pixel-forme: 0;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --text-xl: 28px;
+  --weight-regular: 400;
+  --weight-medium: 500;
+}
+
+/* ==========================================================================
+   Thème sombre — verre fumé
+   Mêmes formes, surfaces sombres translucides, couleurs système d'Apple dans
+   leur version pour fond sombre.
+   ========================================================================== */
+
+[data-theme="dark"] {
+  --bg-page:        #0B0D13;
+  --bg-surface:     #1C1C1E;
+  --bg-surface-alt: rgba(118, 118, 128, .22);
+  --bg-nav:         rgba(30, 30, 34, .58);
+  --border:         rgba(255, 255, 255, .10);
+  --border-strong:  rgba(255, 255, 255, .19);
+  --text-primary:   #F5F5F7;
+  --text-secondary: #D1D1D6;
+  --text-muted:     #98989F;
+  --text-on-brand:  #FFFFFF;
+  --nav-indicator:  rgba(255, 255, 255, .16);
+  --action:              #4DA3FF;
+  --action-hover:        #7BBBFF;
+  --action-subtle:       rgba(10, 132, 255, .20);
+  --action-surface:      #0071E3;
+  --action-surface-hover: #0A84FF;
+  --on-action-surface:   #FFFFFF;
+  --focus-ring:          #4DA3FF;
+  --scrim:          rgba(5, 6, 10, .45);
+
+  --gain:      #30D158;
+  --gain-bg:   rgba(48, 209, 88, .16);
+  --perte:     #FF6961;
+  --perte-bg:  rgba(255, 69, 58, .16);
+  --alerte:    #FFB340;
+  --alerte-bg: rgba(255, 159, 10, .16);
+  --info:      #4DA3FF;
+  --info-bg:   rgba(10, 132, 255, .18);
+
+  --actif-1:  #0A84FF;
+  --actif-2:  #FF9F0A;
+  --actif-3:  #30D158;
+  --actif-4:  #BF5AF2;
+  --actif-5:  #FF375F;
+  --actif-6:  #64D2FF;
+  --actif-7:  #C7A77B;
+  --actif-8:  #FF453A;
+  --actif-9:  #98989D;
+  --actif-10: #7D7AFF;
+
+  --lava-1: #1D4ED8;
+  --lava-2: #6D28D9;
+  --lava-3: #9A3412;
+  --lava-4: #047857;
+  --lava-opacity: .50;
+  --lava-blur: 80px;
+}
+
+/* ==========================================================================
+   Geist Pixel — la police d'affichage
+
+   Police à pixels, sous licence OFL, embarquée avec l'application : rien n'est
+   chargé depuis le réseau, conformément au reste du logiciel. Le fichier
+   d'origine pèse 3,5 Mo pour 481 glyphes ; il est ici réduit au latin-1 et à la
+   ponctuation employée par l'interface, soit 47 Ko — l'axe variable ELSH est
+   conservé, c'est lui qui commande la forme du pixel.
+
+   OÙ ELLE SERT, ET SURTOUT OÙ ELLE NE SERT PAS
+
+   Une police à pixels est une VOIX, pas un outil de lecture. Elle est donc
+   réservée à ce qui se reconnaît d'un coup d'œil et ne se déchiffre jamais :
+   le nom de la marque, et l'intitulé qui coiffe le chiffre principal.
+
+   Elle est tenue à l'écart de tout ce qui se lit vraiment — montants, tableaux,
+   onglets, formulaires, titres de cartes. Sur un logiciel de patrimoine, un
+   chiffre mal lu n'est pas un détail de style : un 8 pris pour un 6 dans une
+   grille de pixels, et c'est une décision qui part de travers. Les montants
+   gardent donc leur police à chasse fixe et leurs chiffres tabulaires.
+
+   `font-display: block` : le nom de la marque doit apparaître dans SA police,
+   pas se poser en deux temps. Le fichier étant local et minuscule, l'attente
+   est de toute façon imperceptible.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Geist Pixel";
+  src: url("../fonts/geist-pixel.woff") format("woff");
+  font-weight: 400;
+  font-display: block;
+}
+
+/* Les montants s'alignent verticalement dans les tableaux */
+.montant {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.montant--gain  { color: var(--gain); }
+.montant--perte { color: var(--perte); }
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
