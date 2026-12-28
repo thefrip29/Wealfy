@@ -405,10 +405,10 @@ class TestOperationsIdentiques(ApiTestCase):
     """Trois paiements identiques le même jour sont trois paiements."""
 
     RELEVE = ("Date;Libelle;Montant\n"
-              "14/10/2026;CB LAVERIE EXEMPLE 13/10/26;-0,50\n"
-              "14/10/2026;CB LAVERIE EXEMPLE 13/10/26;-0,50\n"
-              "14/10/2026;CB LAVERIE EXEMPLE 13/10/26;-0,50\n"
-              "15/10/2026;CB LIDL;-12,00\n")
+              "17/03/2023;CB PARKING EXEMPLE 16/03/23;-1,20\n"
+              "17/03/2023;CB PARKING EXEMPLE 16/03/23;-1,20\n"
+              "17/03/2023;CB PARKING EXEMPLE 16/03/23;-1,20\n"
+              "18/03/2023;CB LIDL;-12,00\n")
 
     def test_aucune_n_est_un_doublon_au_premier_import(self):
         p = self.post("/api/imports/preview", {"text": self.RELEVE})
@@ -422,7 +422,7 @@ class TestOperationsIdentiques(ApiTestCase):
         self.assertEqual(self.post("/api/imports/preview", {"text": self.RELEVE})["doublons"], 4)
 
     def test_un_releve_qui_n_en_avait_qu_une_laisse_passer_les_autres(self):
-        une = "Date;Libelle;Montant\n14/10/2026;CB LAVERIE EXEMPLE 13/10/26;-0,50\n"
+        une = "Date;Libelle;Montant\n17/03/2023;CB PARKING EXEMPLE 16/03/23;-1,20\n"
         p = self.post("/api/imports/preview", {"text": une})
         self.post("/api/imports/confirm", {"lignes": p["lignes"], "source": "t"})
         p = self.post("/api/imports/preview", {"text": self.RELEVE})

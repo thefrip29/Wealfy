@@ -28,7 +28,7 @@ LCL_TEXT = """Date;Libelle;Debit;Credit
 # colonnes différentes.
 LCL_SANS_ENTETE = """\ufeff01/10/2026;1500,00;;00000 000000X
 01/10/2026;-14,60;Carte;;CB  CHEZ L'EXEMPLE   30/09/26;;0;Divers
-01/10/2026;120;Virement;;;VIR.PERMANENT DUPONT;;
+01/10/2026;75;Virement;;;VIR.PERMANENT DUPONT;;
 02/10/2026;-35,00;Carte;;CB  LIDL 0000        01/10/26;;0;Divers
 05/10/2026;-100,00;Prélèvement;;ECHEANCE PRET EXEMPLE 051026;;;
 29/10/2026;25;Virement;;;VIREMENT REMBOURSEMENT EXEMPLE;;
@@ -50,7 +50,7 @@ class TestCsvSansEntete(unittest.TestCase):
     def test_montants_signes_et_libelles(self):
         par_libelle = {l["description"]: l["amount"] for l in self.lignes}
         self.assertEqual(par_libelle["CB  CHEZ L'EXEMPLE   30/09/26"], -14.6)
-        self.assertEqual(par_libelle["VIR.PERMANENT DUPONT"], 120.0)
+        self.assertEqual(par_libelle["VIR.PERMANENT DUPONT"], 75.0)
         self.assertEqual(par_libelle["VIREMENT REMBOURSEMENT EXEMPLE"], 25.0)
         self.assertEqual(par_libelle["CB  AGENCE-EXEMPLE   28/10/26"], -1040.0)
         self.assertEqual(par_libelle["ECHEANCE PRET EXEMPLE 051026"], -100.0)
